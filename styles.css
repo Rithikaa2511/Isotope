@@ -182,3 +182,65 @@ body {
   width: 0%;
   background: linear-gradient(90deg, var(--amber), var(--cyan));
   transition: width 0.06s linear;
+}
+
+.seals-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.seals-row {
+  display: flex;
+  gap: 5px;
+}
+
+.seal {
+  width: 14px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.2s ease;
+}
+
+.seal.active {
+  background: var(--emerald);
+  border-color: #6ee7b7;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+
+.seal.damaged {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.12);
+}
+
+/* Bottom Left: Gimbal Inspector */
+#gimbal-inspector {
+  left: 16px;
+  bottom: 16px;
+  width: 300px;
+  padding: 12px 14px;
+  z-index: 10;
+}
+
