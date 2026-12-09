@@ -71,3 +71,28 @@
         </button>
       </div>
     </header>
+
+    <!-- Bottom-Left: Active Rig Gimbal Inspector -->
+    <aside id="gimbal-inspector" class="hud-panel">
+      <div class="panel-header">
+        <span class="label">GIMBAL PRECESSION SCOPE</span>
+        <span id="inspector-rig-id" class="mono rig-tag">UNIT --</span>
+      </div>
+      <div class="inspector-body">
+        <canvas id="scope-canvas" width="150" height="150"></canvas>
+        <div class="inspector-metrics">
+          <div class="metric-row">
+            <span class="m-label">TILT</span>
+            <span id="metric-tilt" class="m-val mono">0.0°</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-label">SPIN (T½)</span>
+            <span id="metric-spin" class="m-val mono">100%</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-label">GIMBAL LOCK</span>
+            <span id="metric-lock" class="m-val mono">0%</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-label">RING</span>
+            <span id="metric-ring" class="m-val mono">INNER</span>
