@@ -248,3 +248,66 @@ export class IsotopeGame {
   }
 
   getActiveRig() {
+    return this.rigs[this.selectedRigIndex] || this.rigs[0] || null;
+  }
+
+  snapActiveRig() {
+    if (this.state !== 'playing') return;
+    const rig = this.getActiveRig();
+    if (!rig) return;
+    if (rig.lockProgress >= 0.42) {
+      this._triggerStabilize(rig);
+    } else {
+      // Quick excitation pulse gives a small lock boost & spin nudge
+      rig.lockProgress = clamp(rig.lockProgress + 0.18, 0, 1);
+      rig.spinEnergy = clamp(rig.spinEnergy + 0.08, 0, 1);
+      rig.gimbalAlpha += 0.65;
+      sound.playPrecessStep(rig.lockProgress);
+      if (rig.lockProgress >= 0.98) {
+        this._triggerStabilize(rig);
+      }
+    }
+  }
+
+  update(dt) {
+    // Always animate background particles gently
+    for (const bp of this.beamParticles) {
+      bp.angle = (bp.angle + bp.speed * dt * (this.state === 'playing' ? 1 : 0.35)) % TAU;
+    }
+    this.ringRotations[0] += dt * 0.16;
+    this.ringRotations[1] -= dt * 0.11;
+    this.ringRotations[2] += dt * 0.07;
+
+    if (this.state !== 'playing') return;
+
+    this.time += dt;
+    this.screenShake = Math.max(0, this.screenShake - dt * 28);
+
+    const cfg = DIFFICULTIES[this.difficultyKey];
+    const halfLife = this.getHalfLifeSeconds();
+
+    // Update combo decay timer
+    if (this.combo > 1) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.combo = 1;
+        this.comboTimer = 0;
+      }
+    }
+
+    // Read keyboard torque input
+    const keyTorque = this._getKeyboardTorque();
+
+    // Update each gyroscope rig
+    let maxCriticalRatio = 0;
+    for (let i = 0; i < this.rigs.length; i++) {
+      const rig = this.rigs[i];
+      const isSelected = i === this.selectedRigIndex;
+
+      // 1. Half-Life Isotope Spin Decay: N(t) = N0 * 0.5^(dt / T½)
+      rig.spinEnergy = halfLifeDecay(rig.spinEnergy, dt, halfLife);
+      rig.spinEnergy = clamp(rig.spinEnergy, 0.04, 1.0);
+
+      // Rotor speed scales with spinEnergy
+      const rotorSpeed = 2.0 + rig.spinEnergy * 11.5;
+      rig.spinPhase = (rig.spinPhase + rotorSpeed * dt) % TAU;
