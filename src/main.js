@@ -65,3 +65,70 @@ btnResume.addEventListener('click', () => {
   if (game.state === 'paused') {
     game.togglePause();
     overlayPause.classList.add('hidden');
+  }
+});
+
+btnPause.addEventListener('click', () => {
+  if (game.state === 'playing' || game.state === 'paused') {
+    game.togglePause();
+    overlayPause.classList.toggle('hidden', game.state !== 'paused');
+  }
+});
+
+btnMute.addEventListener('click', () => {
+  sound.init();
+  sound.setMuted(!sound.muted);
+  muteIcon.textContent = sound.muted ? '🔇' : '🔊';
+});
+
+// Pointer input on main canvas
+function updatePointerCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  game.pointer.x = e.clientX - rect.left;
+  game.pointer.y = e.clientY - rect.top;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  updatePointerCoords(e);
+  if (game.state !== 'playing') return;
+  sound.init();
+  const hit = game.findRigAt(game.pointer.x, game.pointer.y, 64);
+  if (hit !== -1) {
+    game.selectRig(hit);
+    game.pointer.dragRigIndex = hit;
+  }
+  game.pointer.down = true;
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  updatePointerCoords(e);
+  if (game.state !== 'playing') return;
+  const hit = game.findRigAt(game.pointer.x, game.pointer.y, 58);
+  game.hoveredRigIndex = hit;
+  if (!game.pointer.down && hit !== -1) {
+    game.selectRig(hit);
+  }
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  game.pointer.down = false;
+  game.pointer.dragRigIndex = -1;
+  try {
+    canvas.releasePointerCapture(e.pointerId);
+  } catch {
+    // Ignore if not captured
+  }
+});
+
+canvas.addEventListener('pointercancel', () => {
+  game.pointer.down = false;
+  game.pointer.dragRigIndex = -1;
+});
+
+// Keyboard controls
+window.addEventListener('keydown', (e) => {
+  game.keys.add(e.code);
+
+  if (e.code === 'KeyM') {
+    sound.init();
