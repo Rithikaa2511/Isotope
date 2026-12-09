@@ -51,3 +51,20 @@ export function rotate3D(x, y, z, rx, ry, rz) {
 
   // Rotate around X
   const cx = Math.cos(rx);
+  const sx = Math.sin(rx);
+  let x3 = x2;
+  let y3 = y2 * cx - z2 * sx;
+  let z3 = y2 * sx + z2 * cx;
+
+  return { x: x3, y: y3, z: z3 };
+}
+
+/**
+ * Project a 3D ring of radius R into 2D screen-space points,
+ * with subtle perspective depth scaling.
+ */
+export function sampleGimbalRing3D(radius, rx, ry, rz, segments = 36, cameraPitch = 0.55) {
+  const pts = [];
+  const cp = Math.cos(cameraPitch);
+  const sp = Math.sin(cameraPitch);
+
