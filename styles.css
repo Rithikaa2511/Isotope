@@ -551,3 +551,64 @@ kbd {
   letter-spacing: 0.06em;
   cursor: pointer;
 }
+
+.best-score {
+  font-size: 12px;
+  color: var(--amber);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.summary-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.s-label {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.s-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+@media (max-width: 820px) {
+  #gimbal-inspector {
+    width: 240px;
+  }
+  #jolt-feed {
+    width: 240px;
+  }
+  .how-to-grid {
+    grid-template-columns: 1fr;
+  }
+  .brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  #gimbal-inspector,
+  #jolt-feed {
+    display: none;
+  }
+  .center-stats {
+    gap: 12px;
+  }
+  .combo-block {
+    min-width: 100px;
+  }
+}
