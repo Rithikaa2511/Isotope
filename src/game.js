@@ -687,3 +687,65 @@ export class IsotopeGame {
           x: pos.x,
           y: pos.y - 26,
           text: 'DEFLECTED!',
+          color: '#22d3ee',
+          life: 0.85,
+          maxLife: 0.85,
+        });
+        continue;
+      }
+
+      anyHit = true;
+      // Low spinEnergy rigs get knocked around much harder!
+      const vulnerability = 1.35 - rig.spinEnergy * 0.55;
+      const force = baseForce * vulnerability * comboShield;
+      const joltAngle = jolt.angle + (Math.random() - 0.5) * 0.85;
+
+      rig.velX += Math.cos(joltAngle) * force * 2.1;
+      rig.velY += Math.sin(joltAngle) * force * 2.1;
+      rig.tiltX += Math.cos(joltAngle) * force * 0.48;
+      rig.tiltY += Math.sin(joltAngle) * force * 0.48;
+      rig.joltFlash = 1.0;
+
+      this._spawnParticles(pos.x, pos.y, 14, '#f59e0b');
+    }
+
+    if (anyHit) {
+      this.screenShake = Math.min(12, 5 + this.sector * 1.2);
+      sound.playJoltImpact(1 + this.sector * 0.08);
+    }
+  }
+
+  _onContainmentBreach(rig) {
+    const pos = this.getRigScreenPos(rig);
+    this.seals -= 1;
+    this.combo = 1;
+    this.comboTimer = 0;
+    this.screenShake = 16;
+
+    // Emergency vent stabilizes that rig
+    rig.tiltX = 0;
+    rig.tiltY = 0;
+    rig.velX = 0;
+    rig.velY = 0;
+    rig.tiltMag = 0;
+    rig.criticalTimer = 0;
+    rig.spinEnergy = 0.65;
+    rig.joltFlash = 1.0;
+
+    this._spawnParticles(pos.x, pos.y, 32, '#ef4444');
+    this.floatingTexts.push({
+      x: pos.x,
+      y: pos.y - 30,
+      text: 'CONTAINMENT SEAL LOST!',
+      color: '#ef4444',
+      life: 1.4,
+      maxLife: 1.4,
+    });
+    this.lastJoltMessage = `BREACH ON UNIT 0${rig.id}! ${this.seals} magnetic seal(s) remaining.`;
+    sound.playSealLost();
+
+    if (this.seals <= 0) {
+      this.state = 'gameover';
+      sound.setActive(false);
+    }
+  }
