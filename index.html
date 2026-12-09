@@ -169,3 +169,28 @@
     <div id="overlay-pause" class="modal-backdrop hidden">
       <div class="modal-card compact">
         <div class="modal-eyebrow mono">CONTAINMENT SUSPENDED</div>
+        <h2 class="modal-title small">PAUSED</h2>
+        <div class="modal-actions vertical">
+          <button id="btn-resume" class="primary-btn">RESUME CONTAINMENT</button>
+          <button id="btn-restart-pause" class="secondary-btn">RESTART SHIFT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="modal-backdrop hidden">
+      <div class="modal-card compact">
+        <div class="modal-eyebrow mono danger-text">CONTAINMENT BREACH</div>
+        <h2 class="modal-title small">RING QUENCHED</h2>
+        <div class="summary-grid mono">
+          <div class="summary-item">
+            <span class="s-label">FINAL SCORE</span>
+            <span id="over-score" class="s-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="s-label">HIGH SCORE</span>
+            <span id="over-best" class="s-val">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="s-label">MAX COMBO</span>
+            <span id="over-combo" class="s-val">x1</span>
