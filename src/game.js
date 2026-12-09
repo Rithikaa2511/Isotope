@@ -624,3 +624,66 @@ export class IsotopeGame {
     const types = ['SECTOR_JOLT', 'RING_SHOCKWAVE'];
     if (this.sector >= 2) types.push('BEAM_SHEAR');
     if (this.sector >= 3) types.push('QUENCH_SURGE');
+
+    const type = types[Math.floor(Math.random() * types.length)];
+    const telegraph = Math.max(1.05, 1.55 - (this.sector - 1) * 0.08);
+    let targetRigs = [];
+    let ring = Math.floor(Math.random() * (this.sector >= 3 ? 3 : 2));
+    if (this.sector < 3 && ring === 1) ring = 2; // sectors 1-2 use inner(0) and outer(2)
+    let desc = '';
+
+    if (type === 'SECTOR_JOLT') {
+      const r = this.rigs[Math.floor(Math.random() * this.rigs.length)];
+      targetRigs = [r.id];
+      ring = r.ring;
+      desc = `INCOMING JOLT // UNIT 0${r.id} (${r.ringName} RING)`;
+    } else if (type === 'RING_SHOCKWAVE') {
+      targetRigs = this.rigs.filter((r) => r.ring === ring).map((r) => r.id);
+      if (targetRigs.length === 0) {
+        const r = this.rigs[0];
+        targetRigs = [r.id];
+        ring = r.ring;
+      }
+      desc = `MAGNETIC SHOCKWAVE // ${RING_NAMES[ring]} RING`;
+    } else if (type === 'BEAM_SHEAR') {
+      // Hits 2 random rigs across rings
+      const shuffled = [...this.rigs].sort(() => Math.random() - 0.5);
+      targetRigs = shuffled.slice(0, Math.min(2, shuffled.length)).map((r) => r.id);
+      desc = `CYCLOTRON BEAM SHEAR // UNITS ${targetRigs.map((id) => '0' + id).join(' & ')}`;
+    } else {
+      // QUENCH_SURGE hits up to 3 rigs lightly
+      const shuffled = [...this.rigs].sort(() => Math.random() - 0.5);
+      targetRigs = shuffled.slice(0, Math.min(3, shuffled.length)).map((r) => r.id);
+      desc = `QUENCH SURGE // MULTI-RING DISTURBANCE`;
+    }
+
+    this.jolts.push({
+      type,
+      ring,
+      targetRigIds: targetRigs,
+      totalTime: telegraph,
+      timeLeft: telegraph,
+      angle: Math.random() * TAU,
+      resolved: false,
+    });
+
+    this.lastJoltMessage = desc;
+    sound.playTelegraph();
+  }
+
+  _executeJolt(jolt) {
+    const cfg = DIFFICULTIES[this.difficultyKey];
+    const baseForce = (0.34 + (this.sector - 1) * 0.04) * cfg.joltForceScale;
+    const comboShield = this.combo >= 4 ? clamp(1 - (this.combo - 3) * 0.08, 0.5, 0.92) : 1.0;
+
+    let anyHit = false;
+    for (const rig of this.rigs) {
+      if (!jolt.targetRigIds.includes(rig.id)) continue;
+      const pos = this.getRigScreenPos(rig);
+
+      if (rig.parryShield > 0) {
+        this._spawnParticles(pos.x, pos.y, 12, '#22d3ee');
+        this.floatingTexts.push({
+          x: pos.x,
+          y: pos.y - 26,
+          text: 'DEFLECTED!',
