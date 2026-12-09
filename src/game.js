@@ -436,3 +436,66 @@ export class IsotopeGame {
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) x -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) x += 1;
     const mag = vecLen(x, y);
+    if (mag > 0) {
+      x /= mag;
+      y /= mag;
+    }
+    return { x, y, mag };
+  }
+
+  _getPointerPrecessionInput(rig) {
+    const pos = this.getRigScreenPos(rig);
+    const dx = this.pointer.x - pos.x;
+    const dy = this.pointer.y - pos.y;
+    const dist = vecLen(dx, dy);
+
+    // If user is moving cursor in a circle or dragging away from center:
+    if (dist > 10) {
+      return { x: dx / dist, y: dy / dist, mag: clamp(dist / 45, 0.35, 1.0) };
+    }
+    // If clicking right on the center of the rig, auto-assist toward counter-tilt!
+    if (rig.tiltMag > 0.08) {
+      return {
+        x: -rig.tiltX / rig.tiltMag,
+        y: -rig.tiltY / rig.tiltMag,
+        mag: 0.72,
+      };
+    }
+    return { x: Math.cos(this.time * 4), y: Math.sin(this.time * 4), mag: 0.72 };
+  }
+
+  _triggerStabilize(rig) {
+    const pos = this.getRigScreenPos(rig);
+
+    // Check if an incoming jolt targeting this rig is about to hit -> JOLT PARRY!
+    let isParry = false;
+    for (const jolt of this.jolts) {
+      if (!jolt.resolved && jolt.targetRigIds.includes(rig.id) && jolt.timeLeft <= 0.75) {
+        isParry = true;
+        break;
+      }
+    }
+
+    // Increment combo if within window or starting fresh
+    const comboGain = isParry ? 2 : 1;
+    if (this.comboTimer > 0 || this.stabilizedCount > 0) {
+      this.combo = Math.min(16, this.combo + comboGain);
+    } else {
+      this.combo = 1 + (isParry ? 1 : 0);
+    }
+    this.maxCombo = Math.max(this.maxCombo, this.combo);
+    // Slightly tighter combo window at higher combos to keep excitement up, minimum 2.3s
+    this.comboTimer = Math.max(2.3, this.comboWindow - (this.combo - 1) * 0.1);
+
+    // Snap platform upright & recharge half-life isotope spin!
+    const prevTilt = rig.tiltMag;
+    rig.tiltX = 0;
+    rig.tiltY = 0;
+    rig.velX = 0;
+    rig.velY = 0;
+    rig.tiltMag = 0;
+    rig.spinEnergy = 1.0;
+    rig.lockProgress = 0;
+    rig.criticalTimer = 0;
+    rig.stabilizeFlash = 1.0;
+    if (isParry) {
