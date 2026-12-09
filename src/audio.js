@@ -96,3 +96,27 @@ class SoundEngine {
       const gain = this.ctx.createGain();
       osc.type = i === 0 ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(f, now + i * 0.025);
+
+      gain.gain.setValueAtTime(isParry ? 0.09 : 0.075, now + i * 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.025 + (isParry ? 0.35 : 0.22));
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.025);
+      osc.stop(now + i * 0.025 + 0.38);
+    });
+  }
+
+  playTelegraph() {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(720, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    osc.connect(gain);
