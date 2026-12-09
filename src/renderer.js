@@ -337,3 +337,60 @@ export class IsotopeRenderer {
         : rig.tiltMag >= 0.55
         ? 'rgba(245, 158, 11, 0.2)'
         : 'rgba(15, 28, 46, 0.85)';
+
+    ctx.beginPath();
+    platPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fillStyle = platColor;
+    ctx.fill();
+    ctx.strokeStyle =
+      rig.tiltMag >= 0.95 ? '#ef4444' : rig.tiltMag >= 0.55 ? '#f59e0b' : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Platform Tilt Needle / Spirit Bubble
+    const bubbleX = rig.tiltX * (rigRadius * 0.68);
+    const bubbleY = rig.tiltY * (rigRadius * 0.68);
+    ctx.strokeStyle = rig.tiltMag >= 0.7 ? '#f59e0b' : 'rgba(148, 163, 184, 0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(bubbleX, bubbleY);
+    ctx.stroke();
+
+    ctx.fillStyle = rig.tiltMag >= 0.95 ? '#ef4444' : rig.tiltMag >= 0.55 ? '#f59e0b' : '#94a3b8';
+    ctx.beginPath();
+    ctx.arc(bubbleX, bubbleY, 3.2, 0, TAU);
+    ctx.fill();
+
+    // 3. Nested 3D Gimbal Rings (Outer Gimbal + Inner Gimbal)
+    const outerPts = sampleGimbalRing3D(
+      rigRadius * 0.78,
+      tiltRx + Math.sin(rig.gimbalAlpha) * rig.gimbalBeta,
+      tiltRy + Math.cos(rig.gimbalAlpha) * rig.gimbalBeta,
+      rig.gimbalAlpha * 0.5,
+      30,
+      0.42
+    );
+    ctx.beginPath();
+    outerPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = rig.isPrecessing ? '#38bdf8' : 'rgba(226, 232, 240, 0.75)';
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    const innerPts = sampleGimbalRing3D(
+      rigRadius * 0.54,
+      tiltRx - Math.cos(rig.gimbalAlpha * 1.3) * (rig.gimbalBeta + 0.35),
+      tiltRy + Math.sin(rig.gimbalAlpha * 1.3) * (rig.gimbalBeta + 0.35),
+      -rig.gimbalAlpha,
+      26,
+      0.42
+    );
+    ctx.beginPath();
+    innerPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = rig.isPrecessing ? '#22d3ee' : spinColor;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // 4. Spinning Isotope Flywheel Rotor
+    const bladeCount = 3;
