@@ -12,3 +12,12 @@ Operate half-life gyroscope rigs mounted across concentric cyclotron containment
 - **Gimbal Precession**: Target a rig and drag toward the cyan counter-tilt arc (or use `WASD` / Arrow keys) to precess the outer and inner gimbal rings into phase lock.
 - **External Jolts & Parries**: Telegraphed sector jolts, ring shockwaves, beam shears, and quench surges disturb platforms. Stabilizing within `0.75s` of impact triggers a **Jolt Parry**.
 - **Combo Chains**: Rapidly stabilizing rigs in sequence sends resonance damping waves across containment rings.
+
+## Controls
+
+- `Click / Drag` on a rig: Precess gimbals toward counter-tilt arc
+- `1`–`6` or `Tab` / `Q` / `E`: Select or cycle gyroscope rigs
+- `W A S D` or `Arrow Keys`: Apply precession torque
+- `Space`: Harmonic Snap / Excite
+- `P` / `Esc`: Pause
+- `M`: Mute audio
