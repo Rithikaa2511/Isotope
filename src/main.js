@@ -198,3 +198,70 @@ function syncHUD() {
       ? Math.max(0, Math.min(100, (game.comboTimer / game.comboWindow) * 100))
       : 0;
   hudComboBar.style.width = `${comboPct}%`;
+
+  // Seals rendering
+  if (hudSeals.children.length !== game.maxSeals) {
+    hudSeals.innerHTML = '';
+    for (let i = 0; i < game.maxSeals; i++) {
+      const span = document.createElement('span');
+      span.className = 'seal';
+      hudSeals.appendChild(span);
+    }
+  }
+  for (let i = 0; i < game.maxSeals; i++) {
+    const sealEl = hudSeals.children[i];
+    sealEl.className = i < game.seals ? 'seal active' : 'seal damaged';
+  }
+
+  // Active rig metrics
+  const rig = game.getActiveRig();
+  if (rig) {
+    inspectorRigId.textContent = `UNIT 0${rig.id}`;
+    metricTilt.textContent = `${(rig.tiltMag * 45).toFixed(1)}°`;
+    metricTilt.style.color =
+      rig.tiltMag >= 0.95 ? '#ef4444' : rig.tiltMag >= 0.55 ? '#f59e0b' : '#f1f5f9';
+    metricSpin.textContent = `${Math.round(rig.spinEnergy * 100)}%`;
+    metricSpin.style.color =
+      rig.spinEnergy > 0.55 ? '#22d3ee' : rig.spinEnergy > 0.28 ? '#f59e0b' : '#ef4444';
+    metricLock.textContent = `${Math.round(rig.lockProgress * 100)}%`;
+    metricRing.textContent = rig.ringName;
+  }
+
+  // Jolt status
+  joltStatus.className = `status-pill ${game.joltStatus}`;
+  joltStatus.textContent =
+    game.joltStatus === 'critical'
+      ? 'CRITICAL'
+      : game.joltStatus === 'warning'
+      ? 'ALERT'
+      : 'NOMINAL';
+  joltAlertText.textContent = game.lastJoltMessage;
+
+  // Game Over overlay sync
+  if (game.state === 'gameover' && overlayOver.classList.contains('hidden')) {
+    document.getElementById('over-score').textContent = game.score.toLocaleString();
+    document.getElementById('over-best').textContent = game.bestScore.toLocaleString();
+    document.getElementById('over-combo').textContent = `x${game.maxCombo}`;
+    document.getElementById('over-sector').textContent = String(game.sector).padStart(2, '0');
+    document.getElementById('over-stabilized').textContent = String(game.stabilizedCount);
+    document.getElementById('over-parries').textContent = String(game.parryCount);
+    overlayOver.classList.remove('hidden');
+  }
+}
+
+// Main animation loop
+renderer.resize(game);
+syncHUD();
+
+let lastTs = performance.now();
+function frame(ts) {
+  const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+
+  game.update(dt);
+  renderer.render(game);
+  syncHUD();
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
