@@ -168,3 +168,59 @@ export class IsotopeRenderer {
     for (const bp of game.beamParticles) {
       if (!activeRings.has(bp.ring)) continue;
       const r = game.getRingRadius(bp.ring);
+      const x = cx + Math.cos(bp.angle) * r;
+      const y = cy + Math.sin(bp.angle) * r;
+      ctx.fillStyle = game.combo >= 4 ? 'rgba(34, 211, 238, 0.78)' : 'rgba(125, 211, 252, 0.5)';
+      ctx.beginPath();
+      ctx.arc(x, y, bp.size, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  _drawJoltTelegraphs(ctx, cx, cy, game) {
+    for (const jolt of game.jolts) {
+      const progress = clamp(1 - jolt.timeLeft / jolt.totalTime, 0, 1);
+
+      if (!jolt.resolved && jolt.type === 'RING_SHOCKWAVE') {
+        const ringR = game.getRingRadius(jolt.ring);
+        const waveR = ringR * (1.28 - progress * 0.28);
+        ctx.save();
+        ctx.strokeStyle = `rgba(245, 158, 11, ${0.25 + progress * 0.55})`;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, waveR, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const rigId of jolt.targetRigIds) {
+        const rig = game.rigs.find((r) => r.id === rigId);
+        if (!rig) continue;
+        const pos = game.getRigScreenPos(rig);
+
+        if (!jolt.resolved) {
+          const isParryReady = jolt.timeLeft <= 0.75;
+          const color = isParryReady ? '34, 211, 238' : '245, 158, 11';
+          const retR = 54 - progress * 14;
+
+          ctx.save();
+          ctx.strokeStyle = `rgba(${color}, ${0.4 + progress * 0.55})`;
+          ctx.lineWidth = isParryReady ? 2.4 : 1.8;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, retR, -Math.PI / 2, -Math.PI / 2 + progress * TAU);
+          ctx.stroke();
+
+          // Incoming jolt direction arrow
+          const ax = pos.x + Math.cos(jolt.angle + Math.PI) * (retR + 14);
+          const ay = pos.y + Math.sin(jolt.angle + Math.PI) * (retR + 14);
+          ctx.fillStyle = `rgba(${color}, 0.9)`;
+          ctx.beginPath();
+          ctx.arc(ax, ay, 3.5, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
