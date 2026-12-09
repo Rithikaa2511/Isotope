@@ -186,3 +186,65 @@ export class IsotopeGame {
   }
 
   getRingRadius(ringIndex) {
+    const factors = [0.35, 0.64, 0.92];
+    return this.viewport.radius * (factors[ringIndex] || 0.92);
+  }
+
+  getRigScreenPos(rig) {
+    const r = this.getRingRadius(rig.ring);
+    return {
+      x: this.viewport.cx + Math.cos(rig.angle) * r,
+      y: this.viewport.cy + Math.sin(rig.angle) * r,
+    };
+  }
+
+  _setupSector(sector, resetAll = false) {
+    const layoutIdx = Math.min(RIG_LAYOUTS.length - 1, sector - 1);
+    const layout = RIG_LAYOUTS[layoutIdx];
+    const prevRigs = resetAll ? [] : this.rigs;
+
+    this.rigs = layout.map((slot, idx) => {
+      const prev = prevRigs[idx];
+      const initAngle = Math.random() * TAU;
+      const initTilt = prev ? prev.tiltMag * 0.4 : 0.16 + Math.random() * 0.12;
+      return {
+        id: idx + 1,
+        ring: slot.ring,
+        ringName: RING_NAMES[slot.ring],
+        angle: slot.angle,
+        tiltX: prev ? prev.tiltX * 0.5 : Math.cos(initAngle) * initTilt,
+        tiltY: prev ? prev.tiltY * 0.5 : Math.sin(initAngle) * initTilt,
+        tiltMag: initTilt,
+        velX: 0,
+        velY: 0,
+        spinEnergy: prev ? Math.max(0.75, prev.spinEnergy) : 0.95,
+        spinPhase: prev ? prev.spinPhase : Math.random() * TAU,
+        gimbalAlpha: Math.random() * TAU,
+        gimbalBeta: 0.35,
+        precessAngle: initAngle + Math.PI,
+        lockProgress: 0,
+        criticalTimer: 0,
+        stabilizeFlash: 0,
+        parryShield: 0,
+        joltFlash: 0,
+        isPrecessing: false,
+      };
+    });
+
+    if (this.selectedRigIndex >= this.rigs.length) {
+      this.selectedRigIndex = 0;
+    }
+  }
+
+  selectRig(index) {
+    if (index >= 0 && index < this.rigs.length) {
+      this.selectedRigIndex = index;
+    }
+  }
+
+  cycleRig(dir = 1) {
+    if (this.rigs.length === 0) return;
+    this.selectedRigIndex = (this.selectedRigIndex + dir + this.rigs.length) % this.rigs.length;
+  }
+
+  getActiveRig() {
