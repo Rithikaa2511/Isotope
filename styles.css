@@ -366,3 +366,65 @@ body {
 }
 
 kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 30;
+  padding: 20px;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(680px, 100%);
+  background: linear-gradient(160deg, rgba(13, 21, 35, 0.96), rgba(7, 11, 19, 0.98));
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  border-radius: 16px;
+  padding: 30px 32px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 60px rgba(34, 211, 238, 0.1);
+}
+
+.modal-card.compact {
+  width: min(440px, 100%);
+  text-align: center;
+}
+
+.modal-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.danger-text {
+  color: var(--crimson);
+}
+
+.modal-title {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fff;
+  margin-bottom: 10px;
+  text-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
+}
+
+.modal-title.small {
+  font-size: 32px;
