@@ -33,3 +33,21 @@ export function vecLen(x, y) {
 /**
  * Rotate a 3D point (x, y, z) by Euler rotations:
  * Rx(tiltX) -> Ry(tiltY) -> Rz(spinZ)
+ */
+export function rotate3D(x, y, z, rx, ry, rz) {
+  // Rotate around Z
+  const cz = Math.cos(rz);
+  const sz = Math.sin(rz);
+  let x1 = x * cz - y * sz;
+  let y1 = x * sz + y * cz;
+  let z1 = z;
+
+  // Rotate around Y
+  const cy = Math.cos(ry);
+  const sy = Math.sin(ry);
+  let x2 = x1 * cy + z1 * sy;
+  let y2 = y1;
+  let z2 = -x1 * sy + z1 * cy;
+
+  // Rotate around X
+  const cx = Math.cos(rx);
