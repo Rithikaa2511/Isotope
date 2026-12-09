@@ -311,3 +311,66 @@ export class IsotopeGame {
       // Rotor speed scales with spinEnergy
       const rotorSpeed = 2.0 + rig.spinEnergy * 11.5;
       rig.spinPhase = (rig.spinPhase + rotorSpeed * dt) % TAU;
+
+      // Decay visual flashes & shields
+      rig.stabilizeFlash = Math.max(0, rig.stabilizeFlash - dt * 2.6);
+      rig.parryShield = Math.max(0, rig.parryShield - dt);
+      rig.joltFlash = Math.max(0, rig.joltFlash - dt * 3.0);
+
+      // 2. Ambient instability & precession wobble (stronger when spinEnergy is low!)
+      const weakness = 1.0 - rig.spinEnergy;
+      const driftStrength = (0.045 + weakness * 0.16 + this.sector * 0.008) * cfg.joltForceScale;
+      const driftAngle = Math.atan2(rig.tiltY, rig.tiltX) + Math.sin(this.time * 1.7 + rig.id * 2.1) * 0.45;
+      rig.velX += Math.cos(driftAngle) * driftStrength * dt;
+      rig.velY += Math.sin(driftAngle) * driftStrength * dt;
+
+      // Gyroscopic damping from high spinEnergy
+      const gyroDamp = 0.8 + rig.spinEnergy * 1.7;
+      rig.velX *= Math.exp(-gyroDamp * dt);
+      rig.velY *= Math.exp(-gyroDamp * dt);
+
+      rig.tiltX += rig.velX * dt;
+      rig.tiltY += rig.velY * dt;
+
+      // Clamp tilt magnitude slightly above critical so overload timer runs cleanly
+      rig.tiltMag = vecLen(rig.tiltX, rig.tiltY);
+      if (rig.tiltMag > 1.25) {
+        const s = 1.25 / rig.tiltMag;
+        rig.tiltX *= s;
+        rig.tiltY *= s;
+        rig.tiltMag = 1.25;
+      }
+
+      // 3. Player Gimbal Precession Input on active rig
+      rig.isPrecessing = false;
+      let inputVec = null;
+      if (isSelected) {
+        if (this.pointer.down) {
+          inputVec = this._getPointerPrecessionInput(rig);
+        } else if (keyTorque.mag > 0.1) {
+          inputVec = keyTorque;
+        }
+      }
+
+      if (inputVec && inputVec.mag > 0.05) {
+        rig.isPrecessing = true;
+        const targetAngle = Math.atan2(inputVec.y, inputVec.x);
+        const counterAngle = Math.atan2(-rig.tiltY, -rig.tiltX);
+
+        // Smoothly steer gimbal precession vector
+        const diffToInput = angleDiff(rig.precessAngle, targetAngle);
+        rig.precessAngle += diffToInput * Math.min(1, dt * 12);
+
+        // Animate 3D gimbal rings precessing
+        const precessSpeed = 5.5 + inputVec.mag * 4.5;
+        rig.gimbalAlpha += precessSpeed * dt;
+        rig.gimbalBeta = lerp(rig.gimbalBeta, 0.78, dt * 6);
+
+        // Alignment quality: if platform is tilted, reward countering tilt; if mostly level, any precession charges lock!
+        let alignFactor = 1.0;
+        if (rig.tiltMag > 0.12) {
+          const err = Math.abs(angleDiff(targetAngle, counterAngle));
+          // Forgiving 95-degree cone, strongest when dead-on counter vector
+          alignFactor = clamp(1.15 - err / 1.75, 0.15, 1.15);
+        }
+
