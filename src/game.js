@@ -499,3 +499,66 @@ export class IsotopeGame {
     rig.criticalTimer = 0;
     rig.stabilizeFlash = 1.0;
     if (isParry) {
+      rig.parryShield = 1.65;
+      this.parryCount += 1;
+    }
+
+    this.stabilizedCount += 1;
+
+    // Score calculation
+    const basePts = 120 + Math.round(prevTilt * 140);
+    const parryMult = isParry ? 2.5 : 1.0;
+    const gained = Math.round(basePts * this.combo * parryMult);
+    this.score += gained;
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+      localStorage.setItem('isotope_best_score', String(this.bestScore));
+    }
+
+    // Resonance Pulse: Damps neighboring rigs on the containment ring (and across rings at combo >= 3)
+    const dampRatio = clamp(0.18 + this.combo * 0.035, 0.18, 0.55);
+    const spinBoost = clamp(0.08 + this.combo * 0.015, 0.08, 0.25);
+
+    this.resonanceWaves.push({
+      x: pos.x,
+      y: pos.y,
+      ring: rig.ring,
+      radius: 18,
+      maxRadius: this.combo >= 3 ? 210 : 125,
+      alpha: 1.0,
+      color: isParry ? '#22d3ee' : '#10b981',
+    });
+
+    for (const other of this.rigs) {
+      if (other.id === rig.id) continue;
+      const sameRing = other.ring === rig.ring;
+      if (sameRing || this.combo >= 3) {
+        const factor = sameRing ? dampRatio : dampRatio * 0.55;
+        other.tiltX *= 1 - factor;
+        other.tiltY *= 1 - factor;
+        other.velX *= 1 - factor;
+        other.velY *= 1 - factor;
+        other.spinEnergy = clamp(other.spinEnergy + (sameRing ? spinBoost : spinBoost * 0.5), 0, 1);
+
+        const oPos = this.getRigScreenPos(other);
+        this.comboArcs.push({
+          x1: pos.x,
+          y1: pos.y,
+          x2: oPos.x,
+          y2: oPos.y,
+          life: 0.42,
+          maxLife: 0.42,
+          color: isParry ? '#22d3ee' : '#38bdf8',
+        });
+      }
+    }
+
+    // Particle burst
+    this._spawnParticles(pos.x, pos.y, isParry ? 26 : 16, isParry ? '#22d3ee' : '#10b981');
+
+    // Floating callout
+    const label = isParry ? `JOLT PARRY! +${gained}` : `STABILIZED x${this.combo} +${gained}`;
+    this.floatingTexts.push({
+      x: pos.x,
+      y: pos.y - 34,
+      text: label,
