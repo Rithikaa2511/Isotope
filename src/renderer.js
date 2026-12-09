@@ -506,3 +506,60 @@ export class IsotopeRenderer {
     const outer = sampleGimbalRing3D(
       40,
       tiltRx + Math.sin(rig.gimbalAlpha) * rig.gimbalBeta,
+      tiltRy + Math.cos(rig.gimbalAlpha) * rig.gimbalBeta,
+      rig.gimbalAlpha * 0.5,
+      34,
+      0.45
+    );
+    ctx.beginPath();
+    outer.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner gimbal 3D
+    const inner = sampleGimbalRing3D(
+      27,
+      tiltRx - Math.cos(rig.gimbalAlpha * 1.3) * (rig.gimbalBeta + 0.4),
+      tiltRy + Math.sin(rig.gimbalAlpha * 1.3) * (rig.gimbalBeta + 0.4),
+      -rig.gimbalAlpha,
+      28,
+      0.45
+    );
+    ctx.beginPath();
+    inner.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.strokeStyle = rig.isPrecessing ? '#22d3ee' : '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Tilt vector dot
+    const bx = rig.tiltX * 32;
+    const by = rig.tiltY * 32;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    ctx.fillStyle = rig.tiltMag >= 0.95 ? '#ef4444' : '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(bx, by, 4, 0, TAU);
+    ctx.fill();
+
+    // Rotor
+    const spinColor =
+      rig.spinEnergy > 0.55 ? '#22d3ee' : rig.spinEnergy > 0.28 ? '#f59e0b' : '#ef4444';
+    for (let b = 0; b < 3; b++) {
+      const a = rig.spinPhase + (b * TAU) / 3;
+      ctx.strokeStyle = spinColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+}
