@@ -132,3 +132,69 @@ window.addEventListener('keydown', (e) => {
 
   if (e.code === 'KeyM') {
     sound.init();
+    sound.setMuted(!sound.muted);
+    muteIcon.textContent = sound.muted ? '🔇' : '🔊';
+    return;
+  }
+
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (game.state === 'playing' || game.state === 'paused') {
+      game.togglePause();
+      overlayPause.classList.toggle('hidden', game.state !== 'paused');
+    }
+    return;
+  }
+
+  if (game.state !== 'playing') {
+    if (e.code === 'Enter' && game.state === 'start') {
+      startRun();
+    }
+    return;
+  }
+
+  // Number keys 1-6 select rig directly
+  if (e.code >= 'Digit1' && e.code <= 'Digit6') {
+    const idx = Number(e.code.replace('Digit', '')) - 1;
+    game.selectRig(idx);
+    return;
+  }
+
+  if (e.code === 'Tab' || e.code === 'KeyE') {
+    e.preventDefault();
+    game.cycleRig(e.shiftKey ? -1 : 1);
+    return;
+  }
+  if (e.code === 'KeyQ') {
+    e.preventDefault();
+    game.cycleRig(-1);
+    return;
+  }
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    game.snapActiveRig();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  game.keys.delete(e.code);
+});
+
+window.addEventListener('resize', () => {
+  renderer.resize(game);
+});
+
+function syncHUD() {
+  startBestScore.textContent = String(game.bestScore).padStart(6, '0');
+  hudScore.textContent = String(game.score).padStart(6, '0');
+  hudSector.textContent = String(game.sector).padStart(2, '0');
+  hudHalflife.textContent = `${game.getHalfLifeSeconds().toFixed(1)}s`;
+  hudCombo.textContent = `x${game.combo}`;
+  hudStabilized.textContent = String(game.stabilizedCount);
+
+  comboContainer.classList.toggle('overdrive', game.combo >= 4);
+  const comboPct =
+    game.combo > 1 && game.comboWindow > 0
+      ? Math.max(0, Math.min(100, (game.comboTimer / game.comboWindow) * 100))
+      : 0;
+  hudComboBar.style.width = `${comboPct}%`;
