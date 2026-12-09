@@ -305,3 +305,64 @@ body {
 
 .inspector-hint {
   margin-top: 9px;
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* Bottom Right: Jolt Telemetry */
+#jolt-feed {
+  right: 16px;
+  bottom: 16px;
+  width: 315px;
+  padding: 12px 14px;
+  z-index: 10;
+}
+
+.status-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.status-pill.nominal {
+  color: var(--emerald);
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-pill.warning {
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  animation: pulseDot 0.6s infinite;
+}
+
+.status-pill.critical {
+  color: var(--crimson);
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  animation: pulseDot 0.35s infinite;
+}
+
+.jolt-msg {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+
+.controls-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 10px;
+  color: var(--text-dim);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+}
+
+kbd {
