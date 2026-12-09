@@ -749,3 +749,66 @@ export class IsotopeGame {
       sound.setActive(false);
     }
   }
+
+  _spawnParticles(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * TAU;
+      const spd = 45 + Math.random() * 165;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.35 + Math.random() * 0.4,
+        maxLife: 0.75,
+        size: 1.8 + Math.random() * 2.5,
+        color,
+      });
+    }
+  }
+
+  _updateEffects(dt) {
+    for (let i = this.resonanceWaves.length - 1; i >= 0; i--) {
+      const w = this.resonanceWaves[i];
+      w.radius += dt * 360;
+      w.alpha = Math.max(0, 1 - w.radius / w.maxRadius);
+      if (w.alpha <= 0) this.resonanceWaves.splice(i, 1);
+    }
+
+    for (let i = this.comboArcs.length - 1; i >= 0; i--) {
+      this.comboArcs[i].life -= dt;
+      if (this.comboArcs[i].life <= 0) this.comboArcs.splice(i, 1);
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.exp(-4.5 * dt);
+      p.vy *= Math.exp(-4.5 * dt);
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const t = this.floatingTexts[i];
+      t.y -= dt * 28;
+      t.life -= dt;
+      if (t.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+  }
+
+  findRigAt(x, y, maxDist = 56) {
+    let best = -1;
+    let bestDist = maxDist;
+    for (let i = 0; i < this.rigs.length; i++) {
+      const p = this.getRigScreenPos(this.rigs[i]);
+      const d = vecLen(x - p.x, y - p.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+}
