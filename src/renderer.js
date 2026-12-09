@@ -450,3 +450,59 @@ export class IsotopeRenderer {
     ctx.globalAlpha = 1;
 
     ctx.textAlign = 'center';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    for (const t of game.floatingTexts) {
+      const alpha = clamp(t.life / t.maxLife, 0, 1);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  _drawScope(ctx, rig, game) {
+    const size = 124;
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // Crosshairs
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, 8);
+    ctx.lineTo(cx, size - 8);
+    ctx.moveTo(8, cy);
+    ctx.lineTo(size - 8, cy);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 42, 0, TAU);
+    ctx.stroke();
+
+    if (!rig) {
+      ctx.restore();
+      return;
+    }
+
+    ctx.translate(cx, cy);
+    const tiltRx = rig.tiltY * 0.85;
+    const tiltRy = -rig.tiltX * 0.85;
+
+    // Counter target arc
+    if (rig.tiltMag > 0.08) {
+      const ca = Math.atan2(-rig.tiltY, -rig.tiltX);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, ca - 0.5, ca + 0.5);
+      ctx.stroke();
+    }
+
+    // Outer gimbal 3D
+    const outer = sampleGimbalRing3D(
+      40,
+      tiltRx + Math.sin(rig.gimbalAlpha) * rig.gimbalBeta,
