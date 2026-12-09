@@ -374,3 +374,65 @@ export class IsotopeGame {
           alignFactor = clamp(1.15 - err / 1.75, 0.15, 1.15);
         }
 
+        const chargeRate = (1.65 + rig.spinEnergy * 0.45) * alignFactor;
+        rig.lockProgress = clamp(rig.lockProgress + chargeRate * dt, 0, 1);
+
+        // Active precession directly resists & counters platform tilt!
+        const counterForce = 0.85 * alignFactor;
+        rig.tiltX = lerp(rig.tiltX, 0, counterForce * dt);
+        rig.tiltY = lerp(rig.tiltY, 0, counterForce * dt);
+        rig.velX *= Math.exp(-3.5 * dt);
+        rig.velY *= Math.exp(-3.5 * dt);
+
+        // Slowly excite isotope rotor while precessing
+        rig.spinEnergy = clamp(rig.spinEnergy + 0.14 * dt, 0, 1);
+
+        sound.playPrecessStep(rig.lockProgress);
+
+        if (rig.lockProgress >= 1.0) {
+          this._triggerStabilize(rig);
+        }
+      } else {
+        // Idle gimbal precession decays gently
+        rig.gimbalAlpha += (0.5 + rig.spinEnergy * 1.4) * dt;
+        rig.gimbalBeta = lerp(rig.gimbalBeta, 0.28 + rig.tiltMag * 0.45, dt * 4);
+        rig.lockProgress = Math.max(0, rig.lockProgress - dt * 0.45);
+      }
+
+      // 4. Critical Overload check
+      if (rig.tiltMag >= 0.96) {
+        rig.criticalTimer += dt;
+        maxCriticalRatio = Math.max(maxCriticalRatio, rig.criticalTimer / 2.8);
+        if (rig.criticalTimer >= 2.8) {
+          this._onContainmentBreach(rig);
+          if (this.state !== 'playing') return;
+        }
+      } else {
+        rig.criticalTimer = Math.max(0, rig.criticalTimer - dt * 1.6);
+      }
+    }
+
+    // Update External Jolts
+    this._updateJolts(dt);
+
+    // Update visual effects
+    this._updateEffects(dt);
+
+    // Update jolt telemetry status
+    if (maxCriticalRatio > 0.45) {
+      this.joltStatus = 'critical';
+    } else if (this.jolts.some((j) => !j.resolved) || maxCriticalRatio > 0.1) {
+      this.joltStatus = 'warning';
+    } else {
+      this.joltStatus = 'nominal';
+    }
+  }
+
+  _getKeyboardTorque() {
+    let x = 0;
+    let y = 0;
+    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) y -= 1;
+    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) y += 1;
+    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) x -= 1;
+    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) x += 1;
+    const mag = vecLen(x, y);
