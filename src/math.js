@@ -68,3 +68,21 @@ export function sampleGimbalRing3D(radius, rx, ry, rz, segments = 36, cameraPitc
   const cp = Math.cos(cameraPitch);
   const sp = Math.sin(cameraPitch);
 
+  for (let i = 0; i <= segments; i++) {
+    const a = (i / segments) * TAU;
+    const lx = Math.cos(a) * radius;
+    const ly = Math.sin(a) * radius;
+    const p = rotate3D(lx, ly, 0, rx, ry, rz);
+
+    // Apply fixed camera elevation pitch so flat rings appear as clean isometric ellipses
+    const py = p.y * cp - p.z * sp;
+    const pz = p.y * sp + p.z * cp;
+    const persp = 1 / (1 - pz * 0.0022);
+    pts.push({
+      x: p.x * persp,
+      y: py * persp,
+      z: pz,
+    });
+  }
+  return pts;
+}
