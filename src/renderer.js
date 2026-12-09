@@ -224,3 +224,59 @@ export class IsotopeRenderer {
     }
   }
 
+  _drawResonanceEffects(ctx, game) {
+    for (const w of game.resonanceWaves) {
+      ctx.save();
+      ctx.strokeStyle = w.color;
+      ctx.globalAlpha = w.alpha * 0.75;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.radius, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const arc of game.comboArcs) {
+      const alpha = clamp(arc.life / arc.maxLife, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = arc.color;
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arc.x1, arc.y1);
+      const mx = (arc.x1 + arc.x2) * 0.5 + (Math.random() - 0.5) * 18;
+      const my = (arc.y1 + arc.y2) * 0.5 + (Math.random() - 0.5) * 18;
+      ctx.quadraticCurveTo(mx, my, arc.x2, arc.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _drawRig(ctx, rig, isSelected, isHovered, game) {
+    const pos = game.getRigScreenPos(rig);
+    const rigRadius = 35;
+
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+
+    // 0. Selection / Hover halo & Precession Guide
+    if (isSelected || isHovered) {
+      ctx.strokeStyle = isSelected ? 'rgba(34, 211, 238, 0.78)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = isSelected ? 1.8 : 1.2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 15, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Counter-Tilt Target Arc on selected or unstable rig
+    if (isSelected && rig.tiltMag > 0.08) {
+      const counterAngle = Math.atan2(-rig.tiltY, -rig.tiltX);
+      ctx.save();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 4.5;
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 11, counterAngle - 0.55, counterAngle + 0.55);
