@@ -394,3 +394,59 @@ export class IsotopeRenderer {
 
     // 4. Spinning Isotope Flywheel Rotor
     const bladeCount = 3;
+    ctx.strokeStyle = spinColor;
+    ctx.lineWidth = 2;
+    for (let b = 0; b < bladeCount; b++) {
+      const a = rig.spinPhase + (b * TAU) / bladeCount;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      ctx.stroke();
+    }
+    ctx.fillStyle = spinColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.2, 0, TAU);
+    ctx.fill();
+
+    // Parry shield or stabilize flash
+    if (rig.parryShield > 0) {
+      ctx.strokeStyle = `rgba(34, 211, 238, ${clamp(rig.parryShield, 0, 1) * 0.85})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 13, 0, TAU);
+      ctx.stroke();
+    }
+    if (rig.stabilizeFlash > 0) {
+      ctx.fillStyle = `rgba(16, 185, 129, ${rig.stabilizeFlash * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 8, 0, TAU);
+      ctx.fill();
+    }
+    if (rig.joltFlash > 0) {
+      ctx.fillStyle = `rgba(245, 158, 11, ${rig.joltFlash * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 6, 0, TAU);
+      ctx.fill();
+    }
+
+    // Keybind & Unit ID badge
+    ctx.fillStyle = isSelected ? '#22d3ee' : 'rgba(203, 213, 225, 0.78)';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`[${rig.id}]`, 0, rigRadius + 17);
+
+    ctx.restore();
+  }
+
+  _drawParticlesAndText(ctx, game) {
+    for (const p of game.particles) {
+      const alpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'center';
