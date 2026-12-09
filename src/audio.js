@@ -145,3 +145,27 @@ class SoundEngine {
     filter.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
+    osc.stop(now + 0.3);
+  }
+
+  playSealLost() {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    [220, 165, 110].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, now + i * 0.09);
+
+      gain.gain.setValueAtTime(0.11, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.27);
+    });
+  }
+}
+
+export const sound = new SoundEngine();
