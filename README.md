@@ -21,3 +21,11 @@ Operate half-life gyroscope rigs mounted across concentric cyclotron containment
 - `Space`: Harmonic Snap / Excite
 - `P` / `Esc`: Pause
 - `M`: Mute audio
+
+## Running Locally
+
+```powershell
+python -m http.server 8080
+```
+
+Then open `http://localhost:8080` in your browser.
