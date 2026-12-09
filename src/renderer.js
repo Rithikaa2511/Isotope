@@ -111,3 +111,60 @@ export class IsotopeRenderer {
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(cx, cy, coreRadius * 2.5, 0, TAU);
+    ctx.fill();
+
+    // Core inner ring
+    ctx.strokeStyle = `rgba(${coreColor}, 0.65)`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.13, 0, TAU);
+    ctx.stroke();
+
+    // Combo core label
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(game.combo >= 4 ? `OVERDRIVE x${game.combo}` : `CORE // S0${game.sector}`, cx, cy);
+  }
+
+  _drawContainmentRings(ctx, cx, cy, game) {
+    const activeRings = new Set(game.rigs.map((r) => r.ring));
+
+    for (let ring = 0; ring < 3; ring++) {
+      const r = game.getRingRadius(ring);
+      const isActive = activeRings.has(ring);
+
+      // Base ring track
+      ctx.save();
+      ctx.strokeStyle = isActive
+        ? game.combo >= 4
+          ? 'rgba(34, 211, 238, 0.36)'
+          : 'rgba(56, 189, 248, 0.22)'
+        : 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = isActive ? 2.2 : 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.stroke();
+
+      // Rotating segmented field arc
+      if (isActive) {
+        ctx.strokeStyle = game.combo >= 4 ? 'rgba(34, 211, 238, 0.45)' : 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([16, 22]);
+        ctx.lineDashOffset = -game.ringRotations[ring] * r;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 6, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 6, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // Cyclotron magnetic beam particles
+    for (const bp of game.beamParticles) {
+      if (!activeRings.has(bp.ring)) continue;
+      const r = game.getRingRadius(bp.ring);
