@@ -47,3 +47,27 @@ class SoundEngine {
 
     this.humOsc = osc1;
     this.humGain = gain;
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (this.humGain && this.ctx) {
+      this.humGain.gain.setTargetAtTime(muted ? 0 : 0.025, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  setActive(active) {
+    if (!this.humGain || !this.ctx) return;
+    const target = !this.muted && active ? 0.028 : 0.0;
+    this.humGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.15);
+  }
+
+  playPrecessStep(progress) {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (now - this.lastPrecessTone < 0.075) return;
+    this.lastPrecessTone = now;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
