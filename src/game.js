@@ -123,3 +123,66 @@ export class IsotopeGame {
     for (let ring = 0; ring < 3; ring++) {
       const count = 14 + ring * 8;
       for (let i = 0; i < count; i++) {
+        this.beamParticles.push({
+          ring,
+          angle: (i / count) * TAU + Math.random() * 0.2,
+          speed: (ring % 2 === 0 ? 1 : -1) * (0.55 + ring * 0.22),
+          size: 1.5 + Math.random() * 1.8,
+        });
+      }
+    }
+  }
+
+  setDifficulty(key) {
+    if (DIFFICULTIES[key]) {
+      this.difficultyKey = key;
+    }
+  }
+
+  startNewGame() {
+    const cfg = DIFFICULTIES[this.difficultyKey];
+    this.state = 'playing';
+    this.time = 0;
+    this.score = 0;
+    this.combo = 1;
+    this.maxCombo = 1;
+    this.comboTimer = 0;
+    this.comboWindow = cfg.comboWindow;
+    this.stabilizedCount = 0;
+    this.parryCount = 0;
+    this.sector = 1;
+    this.seals = cfg.seals;
+    this.maxSeals = cfg.seals;
+
+    this.jolts = [];
+    this.resonanceWaves = [];
+    this.comboArcs = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.nextJoltTimer = 2.6 * cfg.joltIntervalScale;
+    this.lastJoltMessage = 'Cyclotron initialized. Precess glowing gimbals to stabilize platforms.';
+    this.joltStatus = 'nominal';
+    this.screenShake = 0;
+
+    this._setupSector(1, true);
+    sound.init();
+    sound.setActive(true);
+  }
+
+  togglePause() {
+    if (this.state === 'playing') {
+      this.state = 'paused';
+      sound.setActive(false);
+    } else if (this.state === 'paused') {
+      this.state = 'playing';
+      sound.setActive(true);
+    }
+  }
+
+  getHalfLifeSeconds() {
+    const cfg = DIFFICULTIES[this.difficultyKey];
+    const base = Math.max(8.5, 19.0 - (this.sector - 1) * 1.8);
+    return base * cfg.halfLifeScale;
+  }
+
+  getRingRadius(ringIndex) {
