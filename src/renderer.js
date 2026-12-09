@@ -280,3 +280,60 @@ export class IsotopeRenderer {
       ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(0, 0, rigRadius + 11, counterAngle - 0.55, counterAngle + 0.55);
+      ctx.stroke();
+
+      // Small target chevron
+      const tx = Math.cos(counterAngle) * (rigRadius + 18);
+      const ty = Math.sin(counterAngle) * (rigRadius + 18);
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(tx, ty, 3, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Lock progress arc
+    if (rig.lockProgress > 0.02) {
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 7, -Math.PI / 2, -Math.PI / 2 + rig.lockProgress * TAU);
+      ctx.stroke();
+    }
+
+    // Critical overload countdown ring
+    if (rig.criticalTimer > 0.02) {
+      const ratio = clamp(rig.criticalTimer / 2.8, 0, 1);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, rigRadius + 20, -Math.PI / 2, -Math.PI / 2 + ratio * TAU);
+      ctx.stroke();
+    }
+
+    // 1. Half-Life Isotope Spin Ring (bottom-outer collar)
+    const spinColor =
+      rig.spinEnergy > 0.55 ? '#22d3ee' : rig.spinEnergy > 0.28 ? '#f59e0b' : '#ef4444';
+    ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, rigRadius + 2, 0, TAU);
+    ctx.stroke();
+
+    ctx.strokeStyle = spinColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, rigRadius + 2, -Math.PI / 2, -Math.PI / 2 + rig.spinEnergy * TAU);
+    ctx.stroke();
+
+    // 2. Tilting Platform Disc (3D projected ellipse tilted by tiltX/tiltY)
+    const tiltRx = rig.tiltY * 0.72;
+    const tiltRy = -rig.tiltX * 0.72;
+    const platPts = sampleGimbalRing3D(rigRadius - 3, tiltRx, tiltRy, 0, 32, 0.42);
+
+    const platColor =
+      rig.tiltMag >= 0.95
+        ? 'rgba(239, 68, 68, 0.26)'
+        : rig.tiltMag >= 0.55
+        ? 'rgba(245, 158, 11, 0.2)'
+        : 'rgba(15, 28, 46, 0.85)';
