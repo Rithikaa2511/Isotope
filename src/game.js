@@ -562,3 +562,65 @@ export class IsotopeGame {
       x: pos.x,
       y: pos.y - 34,
       text: label,
+      color: isParry ? '#22d3ee' : this.combo >= 4 ? '#f59e0b' : '#10b981',
+      life: 1.15,
+      maxLife: 1.15,
+    });
+
+    sound.playStabilize(this.combo, isParry);
+
+    // Auto-advance selection to the most unstable rig next if current rig is now 0% tilt!
+    // Wait: only jump if keyboard-driven or let player choose; actually let's NOT hijack mouse hover,
+    // only highlight the next urgent rig visually on canvas!
+
+    // Check sector progression
+    this._checkSectorUpgrade();
+  }
+
+  _checkSectorUpgrade() {
+    let targetSector = 1;
+    if (this.stabilizedCount >= 24) targetSector = 4 + Math.floor((this.stabilizedCount - 24) / 10);
+    else if (this.stabilizedCount >= 14) targetSector = 3;
+    else if (this.stabilizedCount >= 6) targetSector = 2;
+
+    if (targetSector > this.sector) {
+      this.sector = targetSector;
+      this._setupSector(this.sector, false);
+      this.lastJoltMessage = `SECTOR 0${this.sector} ONLINE — Half-Life T½ accelerated to ${this.getHalfLifeSeconds().toFixed(1)}s!`;
+      this.floatingTexts.push({
+        x: this.viewport.cx,
+        y: this.viewport.cy - 20,
+        text: `SECTOR 0${this.sector} ENGAGED`,
+        color: '#22d3ee',
+        life: 1.8,
+        maxLife: 1.8,
+      });
+    }
+  }
+
+  _updateJolts(dt) {
+    const cfg = DIFFICULTIES[this.difficultyKey];
+    this.nextJoltTimer -= dt;
+    if (this.nextJoltTimer <= 0) {
+      this._spawnJolt();
+      const baseInterval = Math.max(2.3, 4.9 - (this.sector - 1) * 0.55);
+      this.nextJoltTimer = baseInterval * cfg.joltIntervalScale * (0.85 + Math.random() * 0.3);
+    }
+
+    for (let i = this.jolts.length - 1; i >= 0; i--) {
+      const j = this.jolts[i];
+      j.timeLeft -= dt;
+      if (!j.resolved && j.timeLeft <= 0) {
+        j.resolved = true;
+        this._executeJolt(j);
+      }
+      if (j.resolved && j.timeLeft < -0.45) {
+        this.jolts.splice(i, 1);
+      }
+    }
+  }
+
+  _spawnJolt() {
+    const types = ['SECTOR_JOLT', 'RING_SHOCKWAVE'];
+    if (this.sector >= 2) types.push('BEAM_SHEAR');
+    if (this.sector >= 3) types.push('QUENCH_SURGE');
